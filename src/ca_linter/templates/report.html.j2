@@ -34,6 +34,8 @@
   .note { background:#fbf6ec; border:1px solid #ece0c4; border-radius:6px; padding:12px 16px;
           font-size:13px; margin:12px 0; }
   ul.plain { margin:8px 0; padding-left:20px; }
+  .tag { display:inline-block; background:var(--crit); color:#fff; font-size:10px; font-weight:700;
+         letter-spacing:.05em; text-transform:uppercase; padding:1px 6px; border-radius:3px; }
   code { background:#f2f2f4; padding:1px 5px; border-radius:3px; font-size:12.5px; }
   footer { margin-top:44px; padding-top:14px; border-top:1px solid var(--line);
            font-size:12px; color:#5a5a63; }
@@ -65,7 +67,7 @@
 <p style="margin-top:18px">The issues to address first:</p>
 <ol>
   {% for f in top_risks %}
-  <li><strong>{{ f.title }}</strong> — {{ f.summary or f.remediation }}</li>
+  <li>{% if f.check.startswith('DRIFT') %}<span class="tag">New since last review</span> {% endif %}<strong>{{ f.title }}</strong> — {{ f.summary or f.remediation }}</li>
   {% endfor %}
 </ol>
 {% else %}
@@ -158,6 +160,8 @@
 
 <footer>
   {% if scope_note %}<p><strong>Not covered by this assessment:</strong> {{ scope_note }}</p>{% endif %}
+  {% if framework_versions %}<p>Framework mappings: {{ framework_versions }}. Findings without a
+  CIS control map to MCSB only where no equivalent CIS Conditional Access control exists.</p>{% endif %}
   <p>Read-only assessment. No changes were made to the target environment.</p>
 </footer>
 

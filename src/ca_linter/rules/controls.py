@@ -33,7 +33,7 @@ from .base import rule
     id="CA013",
     title="Grant controls weakened by OR, or absent entirely",
     severity="High",
-    frameworks={"MCSB": "IM-6", "CIS M365": "confirm § (grant control strength)"},
+    frameworks={"MCSB": "IM-6"},  # no direct CIS M365 control for grant-control logic
     remediation=(
         "Avoid OR-ing MFA with a weaker control such as hybrid/domain-joined "
         "device, which lets device state bypass MFA. 'MFA OR compliant device' "
@@ -62,7 +62,7 @@ def check_grant_control_logic(snap: Snapshot) -> list[str]:
     id="CA015",
     title="No session controls on guest / external access",
     severity="Low",
-    frameworks={"MCSB": "IM-7", "CIS M365": "confirm § (session controls)"},
+    frameworks={"MCSB": "IM-7", "CIS M365": "5.2.2.4"},
     remediation=(
         "Apply sign-in frequency and/or persistent-browser session controls to "
         "guest and external access so unmanaged sessions are time-boxed rather "

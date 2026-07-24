@@ -119,3 +119,25 @@ coverage-gaps on partial collection; thresholds set; CA013 OR-pairs ruled;
 **60-second additions:**
 - How the report briefs an executive before it briefs an engineer.
 - Why lint and diff never touch the tenant, and what that buys.
+
+### CIS verification + headline drift (same day)
+
+**Concepts covered:**
+- **Map only what maps (D19).** CIS M365 v4.0.0 §5.2.2 has real controls for
+  MFA (5.2.2.1 admin, 5.2.2.2 all-user), legacy auth (5.2.2.3), session
+  (5.2.2.4) and managed device (5.2.2.10) — but NOT for exclusion sprawl,
+  duplicates, empty targeting, grant-logic, or lifecycle. Those map to MCSB
+  only. Inventing a CIS number to fill the column would be the exact
+  credibility hit that sinks a whole deliverable; a real ID where one exists
+  and an honest gap where it doesn't is stronger than a full-but-fabricated
+  column.
+- **Framework versions belong in the report.** A control ID without its
+  benchmark version is unciteable; the footer now pins MCSB v1 + CIS v4.0.0.
+- **Headline = severity + recency (D20).** The executive summary now promotes
+  recent security-relevant drift into the "fix first" list, and at equal
+  severity a fresh drift outranks a long-standing finding — because "what
+  broke since last review" is what a 5-minute executive read most needs.
+
+**60-second additions:**
+- Why a partial-but-honest framework mapping beats a complete-but-guessed one.
+- Why yesterday's regression should outrank last year's known issue up top.

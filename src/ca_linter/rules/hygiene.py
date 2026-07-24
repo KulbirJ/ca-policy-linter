@@ -38,7 +38,7 @@ from .base import rule
     id="CA004",
     title="Report-only policy appears production-intended and is stale",
     severity="Medium",
-    frameworks={"MCSB": "IM-7", "CIS M365": "confirm § (policy lifecycle)"},
+    frameworks={"MCSB": "IM-7"},  # no direct CIS M365 control for policy lifecycle
     remediation=(
         "Review each stale report-only policy: enable it if it is meant to "
         "enforce, or retire it. Report-only observes but protects nothing."
@@ -62,7 +62,7 @@ def check_stale_report_only(snap: Snapshot) -> list[str]:
     id="CA005",
     title="Policy is fully configured but disabled",
     severity="Medium",
-    frameworks={"MCSB": "IM-7", "CIS M365": "confirm § (policy lifecycle)"},
+    frameworks={"MCSB": "IM-7"},  # no direct CIS M365 control for policy lifecycle
     remediation=(
         "Confirm intent for each disabled-but-configured policy: enable it, or "
         "delete it so the policy set reflects what is actually enforced."
@@ -78,7 +78,7 @@ def check_disabled_but_configured(snap: Snapshot) -> list[str]:
     id="CA011",
     title="Exclusion sprawl - excluded group exceeds threshold",
     severity="High",
-    frameworks={"MCSB": "IM-7", "CIS M365": "confirm § (minimise exclusions)"},
+    frameworks={"MCSB": "IM-7"},  # no direct CIS M365 control for exclusion sprawl
     remediation=(
         "Shrink or justify large exclusion groups. Every excluded member is "
         "outside the control; a big exclusion quietly repeals the policy for a "
@@ -113,7 +113,7 @@ def check_exclusion_sprawl(snap: Snapshot) -> list[str]:
     id="CA012",
     title="Stale exclusions - excluded principal with no recent sign-in",
     severity="Medium",
-    frameworks={"MCSB": "IM-7", "CIS M365": "confirm § (review exclusions)"},
+    frameworks={"MCSB": "IM-7"},  # no direct CIS M365 control for stale exclusions
     remediation=(
         "Remove excluded principals that no longer sign in. Stale exclusions "
         "accumulate risk: an unused excluded account is a standing bypass no "
@@ -154,7 +154,7 @@ def _audience_key(p: dict) -> tuple:
     id="CA016",
     title="Duplicate or conflicting policies on the same audience",
     severity="Medium",
-    frameworks={"MCSB": "IM-7", "CIS M365": "confirm § (policy conflicts)"},
+    frameworks={"MCSB": "IM-7"},  # no direct CIS M365 control for policy conflicts
     remediation=(
         "Consolidate policies that share the same audience and apps. Where one "
         "blocks and another grants, CA's most-restrictive-wins can produce "

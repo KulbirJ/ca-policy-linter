@@ -33,7 +33,7 @@ from .base import rule
     id="CA006",
     title="Policy targets nobody (empty audience or zero-member group)",
     severity="High",
-    frameworks={"MCSB": "IM-7", "CIS M365": "confirm § (policy assignment)"},
+    frameworks={"MCSB": "IM-7"},  # no direct CIS M365 control for empty targeting
     remediation=(
         "Review the assignment. Either scope the policy to a real audience or "
         "remove it - an enabled policy that applies to no one is a false sense "
@@ -88,7 +88,7 @@ def _mfa_covered_roles(snap: Snapshot) -> set[str]:
     id="CA007",
     title="Privileged directory roles not covered by an MFA-requiring policy",
     severity="Critical",
-    frameworks={"MCSB": "PA-7", "CIS M365": "confirm § (admin MFA)"},
+    frameworks={"MCSB": "PA-7", "CIS M365": "5.2.2.1"},
     remediation=(
         "Require MFA (ideally phishing-resistant authentication strength) for "
         "all privileged directory roles via an enabled Conditional Access "
@@ -109,7 +109,7 @@ def check_privileged_roles_mfa(snap: Snapshot) -> list[str]:
     id="CA008",
     title="No baseline policy requires MFA for all users",
     severity="High",
-    frameworks={"MCSB": "IM-6", "CIS M365": "confirm § (all-user MFA)"},
+    frameworks={"MCSB": "IM-6", "CIS M365": "5.2.2.2"},
     remediation=(
         "Deploy an enabled Conditional Access policy requiring MFA for all "
         "users across all cloud apps, with only documented exclusions."
@@ -130,7 +130,7 @@ def check_baseline_mfa(snap: Snapshot) -> list[str]:
     id="CA009",
     title="No policy targets All cloud apps",
     severity="High",
-    frameworks={"MCSB": "IM-7", "CIS M365": "confirm § (all cloud apps)"},
+    frameworks={"MCSB": "IM-7"},  # no direct CIS M365 control for all-apps scoping
     remediation=(
         "Include 'All cloud apps' in at least one enabled policy so newly "
         "registered applications are protected by default rather than being "
@@ -155,7 +155,7 @@ def _ca010_severity(snap: Snapshot) -> str:
     id="CA010",
     title="Device compliance / hybrid join not required outside report-only",
     severity=_ca010_severity,
-    frameworks={"MCSB": "IM-7", "CIS M365": "confirm § (device compliance)"},
+    frameworks={"MCSB": "IM-7", "CIS M365": "5.2.2.10"},
     remediation=(
         "If the tenant manages devices, require compliant or hybrid-joined "
         "devices for sensitive access via an enabled policy. Severity reflects "
@@ -174,7 +174,7 @@ def check_device_compliance(snap: Snapshot) -> list[str]:
     id="CA014",
     title="Guests / external users not covered by an MFA-requiring policy",
     severity="High",
-    frameworks={"MCSB": "IM-6", "CIS M365": "confirm § (guest MFA)"},
+    frameworks={"MCSB": "IM-6", "CIS M365": "5.2.2.2"},
     remediation=(
         "Require MFA for guest and external users via an enabled policy "
         "targeting GuestsOrExternalUsers - external identities are a common "

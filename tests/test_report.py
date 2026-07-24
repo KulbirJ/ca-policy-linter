@@ -7,7 +7,8 @@ from ca_linter import posture
 from ca_linter import snapshot as snap_mod
 from ca_linter.diff import diff_snapshots
 from ca_linter.posture import Assessment, PostureSummary
-from ca_linter.report import build_report_html, drift_to_findings, write_report
+from ca_linter.report import build_report_html, drift_to_findings, headline_risks, write_report
+from ca_linter.scoring import Finding
 
 FIXTURE = Path(__file__).parent / "fixtures" / "synthetic_tenant.json"
 
@@ -50,6 +51,27 @@ def test_drift_findings_inherit_severity():
     # every drift finding still carries framework + remediation (house rule)
     for f in findings:
         assert f.frameworks and f.remediation
+
+
+def test_recent_drift_is_promoted_into_headline():
+    lint = [Finding(check="CA004", title="Stale report-only", severity="Medium", remediation="r")]
+    drift = [Finding(check="DRIFT", title="MFA removed yesterday", severity="High", remediation="r")]
+    top = headline_risks(lint, drift)
+    # A High drift outranks a Medium standing finding in the headline.
+    assert top[0].check == "DRIFT"
+
+
+def test_drift_surfaces_first_at_equal_severity():
+    lint = [Finding(check="CA008", title="No baseline MFA", severity="High", remediation="r")]
+    drift = [Finding(check="DRIFT", title="MFA removed", severity="High", remediation="r")]
+    top = headline_risks(lint, drift)
+    assert top[0].check == "DRIFT"  # recency tie-break
+
+
+def test_cis_control_ids_are_real_not_placeholders():
+    html = build_report_html(posture.assess(snap_mod.load(FIXTURE)), tool_name="t")
+    assert "confirm §" not in html
+    assert "5.2.2.3" in html  # legacy-auth CIS control actually present
 
 
 def test_report_handles_zero_findings():

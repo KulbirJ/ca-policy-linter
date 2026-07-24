@@ -31,7 +31,7 @@ from .base import rule
     id="CA003",
     title="Legacy authentication is not blocked (enforced) for all users",
     severity="Critical",
-    frameworks={"MCSB": "IM-6", "CIS M365": "confirm § (block legacy authentication)"},
+    frameworks={"MCSB": "IM-6", "CIS M365": "5.2.2.3"},
     remediation=(
         "Create and ENABLE a Conditional Access policy that blocks legacy "
         "authentication client apps (Exchange ActiveSync and 'other') for all "

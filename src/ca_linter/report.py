@@ -75,11 +75,36 @@ DRIFT_SEVERITY: dict[str, str] = {
     "assignment": "Medium",
     "session": "Low",
 }
-_DRIFT_FRAMEWORKS = {"MCSB": "IM-7", "CIS M365": "confirm § (change management)"}
+_DRIFT_FRAMEWORKS = {"MCSB": "IM-7"}  # change control; no direct CIS M365 CA control
+
+# Printed in the report footer so a client can pin the exact benchmark versions.
+FRAMEWORK_VERSIONS = "MCSB v1 · CIS Microsoft 365 Foundations Benchmark v4.0.0"
 
 
 def _most_severe(severities: list[str]) -> str:
     return min(severities, key=lambda s: SEVERITY_ORDER[s])
+
+
+def _is_drift(finding: Finding) -> bool:
+    return finding.check.startswith("DRIFT")
+
+
+def headline_risks(
+    lint_findings: list[Finding], drift_findings: list[Finding], n: int = 3
+) -> list[Finding]:
+    """The 'fix first' list for the executive summary (decision Q1).
+
+    Recent security-relevant drift is promoted into the headline alongside
+    standing findings: ranked by severity, and at equal severity a drift
+    change (new and actionable) surfaces ahead of a long-standing finding,
+    so "what changed and is bad" cannot hide below the fold.
+    """
+    combined = lint_findings + drift_findings
+    ordered = sorted(
+        combined,
+        key=lambda f: (SEVERITY_ORDER[f.severity], 0 if _is_drift(f) else 1, -len(f.affected)),
+    )
+    return ordered[:n]
 
 
 def drift_to_findings(drift: DriftReport) -> list[Finding]:
@@ -148,11 +173,12 @@ def build_report_html(
         generated=generated,
         summary=assessment.summary,
         findings=assessment.findings,
-        top_risks=assessment.findings[:3],
+        top_risks=headline_risks(assessment.findings, drift_findings),
         coverage=assessment.coverage,
         drift=drift,
         drift_findings=drift_findings,
         limits=LIMITS,
+        framework_versions=FRAMEWORK_VERSIONS,
         scope_note=scope_note,
     )
 

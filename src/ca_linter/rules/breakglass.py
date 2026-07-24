@@ -31,7 +31,7 @@ from .base import rule
     id="CA001",
     title="Emergency-access account not excluded from a tenant-wide MFA policy",
     severity="High",
-    frameworks={"MCSB": "IM-6", "CIS M365": "confirm § (break-glass MFA exclusion)"},
+    frameworks={"MCSB": "IM-6", "CIS M365": "5.2.2.2"},
     remediation=(
         "Exclude at least one dedicated emergency-access account from every "
         "tenant-wide MFA/compliance policy so an MFA or federation outage "
@@ -62,7 +62,7 @@ def check_breakglass_not_excluded(snap: Snapshot) -> list[str]:
     id="CA002",
     title="Break-glass account bypasses all policies without compensating alerting",
     severity="Medium",
-    frameworks={"MCSB": "IM-2", "CIS M365": "confirm § (emergency account monitoring)"},
+    frameworks={"MCSB": "IM-2"},  # no direct CIS M365 control for BG monitoring
     remediation=(
         "Where an emergency-access account is excluded from enforcement, "
         "compensate with a high-priority alert on every sign-in by that "
