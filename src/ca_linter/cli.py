@@ -1,51 +1,87 @@
-"""CLI entry point. Fast-path boilerplate - wire collectors here."""
+"""CLI entry point - subcommands snapshot | lint | diff.
+
+Read-only by house rule. `lint` and `diff` never touch the network; they run
+against snapshot files, so results are deterministic and testable. `snapshot`
+(the only networked path) is delivered with the Graph collector.
+"""
 
 import argparse
 
-from .report import write_html
-from .scoring import Finding
+from . import snapshot as snap_mod
+from .report import write_report
+
+TOOL_NAME = "Conditional Access Linter"
 
 
-def _collect() -> list[Finding]:
-    """Run every collector and return the combined findings.
+def _cmd_snapshot(args: argparse.Namespace) -> int:
+    raise SystemExit(
+        "`ca-lint snapshot` needs the Graph collector (graph.py), delivered in the "
+        "next increment. Until then, provide a snapshot file to `lint` / `diff`."
+    )
 
-    Wire real collectors here as they are built. The placeholder finding
-    below exists so the scaffold renders a working report on day one.
-    """
-    return [
-        Finding(
-            check="scaffold",
-            title="Scaffold finding - replace with real collectors",
-            severity="Low",
-            summary="The template renders end to end before any checks exist.",
-            affected=["demo-object-1"],
-            frameworks={"CIS": "0.0"},
-            remediation="Implement collectors per SCOPE.md, then delete this.",
-            effort="Low",
-        )
-    ]
+
+def _cmd_lint(args: argparse.Namespace) -> int:
+    snap = snap_mod.load(snap_mod.resolve(args.snapshot, args.root, args.label))
+    old = (
+        snap_mod.load(snap_mod.resolve(args.since, args.root, args.label))
+        if args.since
+        else None
+    )
+    out = write_report(
+        snap,
+        args.output,
+        tool_name=TOOL_NAME,
+        old_snapshot=old,
+        client_name=args.client,
+        scope_note=args.scope_note,
+    )
+    print(f"Report written to {out}")
+    return 0
+
+
+def _cmd_diff(args: argparse.Namespace) -> int:
+    old = snap_mod.load(snap_mod.resolve(args.old, args.root, args.label))
+    new = snap_mod.load(snap_mod.resolve(args.new, args.root, args.label))
+    out = write_report(
+        new, args.output, tool_name=TOOL_NAME, old_snapshot=old, client_name=args.client
+    )
+    print(f"Drift report written to {out}")
+    return 0
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="ca-lint",
+        description="Conditional Access as Code - read-only linter + drift detector",
+    )
+    parser.add_argument("--root", default="snapshots", help="Snapshot store root directory")
+    parser.add_argument("--label", default="default", help="Snapshot label (subdirectory)")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    snap_p = sub.add_parser("snapshot", help="Export CA policies to a timestamped JSON snapshot")
+    snap_p.set_defaults(func=_cmd_snapshot)
+
+    lint_p = sub.add_parser("lint", help="Evaluate a snapshot and write an HTML report")
+    lint_p.add_argument("snapshot", nargs="?", default="latest", help="Snapshot path or latest/previous")
+    lint_p.add_argument("--since", help="Prior snapshot to include drift (path or previous)")
+    lint_p.add_argument("--output", default="report.html", help="Output HTML path")
+    lint_p.add_argument("--client", default="Demo Environment", help="Name for the report header")
+    lint_p.add_argument("--scope-note", default="", help="What this assessment did not cover")
+    lint_p.set_defaults(func=_cmd_lint)
+
+    diff_p = sub.add_parser("diff", help="Compare two snapshots and write a drift report")
+    diff_p.add_argument("old", help="Older snapshot path or latest/previous")
+    diff_p.add_argument("new", help="Newer snapshot path or latest/previous")
+    diff_p.add_argument("--output", default="drift.html", help="Output HTML path")
+    diff_p.add_argument("--client", default="Demo Environment", help="Name for the report header")
+    diff_p.set_defaults(func=_cmd_diff)
+
+    return parser
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(
-        prog="ca-lint",
-        description="Security assessment - read-only, produces a prioritized report",
-    )
-    sub = parser.add_subparsers(dest="command", required=True)
-    report = sub.add_parser("report", help="Run all checks and write an HTML report")
-    report.add_argument("--output", default="report.html", help="Output HTML path")
-    report.add_argument("--client", default="Demo Environment", help="Name for the report header")
-    args = parser.parse_args()
-
-    findings = _collect()
-    path = write_html(
-        findings,
-        args.output,
-        tool_name=parser.prog,
-        client_name=args.client,
-    )
-    print(f"Report written to {path} ({len(findings)} findings)")
-    return 0
+    args = _build_parser().parse_args()
+    return args.func(args)
 
 
 if __name__ == "__main__":

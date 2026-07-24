@@ -93,3 +93,29 @@ coverage-gaps on partial collection; thresholds set; CA013 OR-pairs ruled;
 **60-second additions:**
 - Why the score is "residual risk across checks that apply to you."
 - Why a check we couldn't run counts against you, not for you.
+
+### Report + CLI increment (same day)
+
+**Concepts covered:**
+- **Consulting-grade report shape.** Opens like an executive briefing — one
+  score, "N of M evaluated", top risks in business language — before any tool
+  detail. Coverage and methodology sections make the assessment's boundaries
+  explicit rather than implied.
+- **Drift severity by inheritance (D17 / Option 1).** A promoted drift finding
+  takes the severity of the control it undermines (state flip / MFA removed →
+  High, session removed → Low), and a modified policy takes the most severe of
+  its changes. Drift findings still carry framework + remediation, so the
+  house finding contract holds for drift too.
+- **Removed vs added asymmetry.** A removed policy is lost enforcement (a High
+  finding); an added policy is context, listed but not scored — you can't call
+  a new policy a regression without knowing intent.
+- **Two network-free verbs.** lint and diff run entirely against snapshot
+  files, so the report is deterministic and the whole pipeline is testable
+  with fixtures; only `snapshot` will touch Graph.
+- **Autoescaping matters.** Policy names and GUIDs are tenant-controlled text
+  rendered into HTML; autoescape stays on so a crafted display name can't
+  inject markup into a client deliverable.
+
+**60-second additions:**
+- How the report briefs an executive before it briefs an engineer.
+- Why lint and diff never touch the tenant, and what that buys.

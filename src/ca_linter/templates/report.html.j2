@@ -10,6 +10,7 @@
          color:var(--ink); max-width:900px; margin:0 auto; padding:40px 28px; }
   h1 { font-size:26px; margin:0 0 4px; }
   h2 { font-size:19px; margin:36px 0 12px; padding-bottom:6px; border-bottom:2px solid var(--line); }
+  h3 { font-size:16px; margin:0 0 6px; }
   .meta { color:#5a5a63; font-size:13px; margin-bottom:28px; }
   .summary { display:flex; gap:28px; align-items:center; border:1px solid var(--line);
              border-radius:8px; padding:20px 24px; background:#fafafb; }
@@ -19,6 +20,7 @@
   .counts { display:flex; gap:18px; flex-wrap:wrap; }
   .count b { display:block; font-size:20px; }
   .count span { font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:#5a5a63; }
+  .coverage-line { font-size:13px; color:#5a5a63; margin-top:10px; }
   table { width:100%; border-collapse:collapse; margin-top:8px; font-size:14px; }
   th,td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
   th { font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:#5a5a63; }
@@ -27,9 +29,11 @@
   .finding { border-left:3px solid var(--line); padding:2px 0 2px 18px; margin:22px 0; }
   .finding.Critical{border-color:var(--crit)} .finding.High{border-color:var(--high)}
   .finding.Medium{border-color:var(--med)} .finding.Low{border-color:var(--low)}
-  .finding h3 { font-size:16px; margin:0 0 6px; }
   .kv { font-size:13px; color:#3c3c43; margin:6px 0; }
   .kv strong { color:var(--ink); }
+  .note { background:#fbf6ec; border:1px solid #ece0c4; border-radius:6px; padding:12px 16px;
+          font-size:13px; margin:12px 0; }
+  ul.plain { margin:8px 0; padding-left:20px; }
   code { background:#f2f2f4; padding:1px 5px; border-radius:3px; font-size:12.5px; }
   footer { margin-top:44px; padding-top:14px; border-top:1px solid var(--line);
            font-size:12px; color:#5a5a63; }
@@ -43,16 +47,22 @@
 
 <h2>Executive summary</h2>
 <div class="summary">
-  <div class="score">{{ score }}<small>Posture score</small></div>
+  <div class="score">{{ summary.score }}<small>Posture score / 100</small></div>
   <div class="counts">
-    {% for sev, n in counts.items() %}
+    {% for sev, n in summary.counts.items() %}
     <div class="count"><b class="{{ sev }}">{{ n }}</b><span>{{ sev }}</span></div>
     {% endfor %}
   </div>
 </div>
+<div class="coverage-line">
+  {{ summary.evaluated }} of {{ summary.applicable }} checks evaluated.
+  {% if summary.not_evaluated %}
+  {{ summary.not_evaluated|length }} could not be evaluated (see Coverage) and are counted as risk against the score.
+  {% endif %}
+</div>
 
 {% if top_risks %}
-<p style="margin-top:18px">The three issues to address first:</p>
+<p style="margin-top:18px">The issues to address first:</p>
 <ol>
   {% for f in top_risks %}
   <li><strong>{{ f.title }}</strong> — {{ f.summary or f.remediation }}</li>
@@ -63,6 +73,7 @@
 {% endif %}
 
 <h2>Findings</h2>
+{% if findings %}
 <table>
   <thead><tr><th>Severity</th><th>Finding</th><th>Affected</th><th>Framework</th></tr></thead>
   <tbody>
@@ -77,7 +88,6 @@
   </tbody>
 </table>
 
-<h2>Detail</h2>
 {% for f in findings %}
 <div class="finding {{ f.severity }}">
   <h3>{{ f.title }}</h3>
@@ -91,6 +101,60 @@
     {{ f.affected[:15]|join(', ') }}{% if f.affected|length > 15 %} … and {{ f.affected|length - 15 }} more{% endif %}</div>{% endif %}
 </div>
 {% endfor %}
+{% else %}
+<p>No findings were identified within the assessed scope.</p>
+{% endif %}
+
+{% if drift is not none %}
+<h2>Drift since last review</h2>
+{% if drift_findings %}
+<p>Security-relevant changes, ranked. Severity inherits from the control each change undermines.</p>
+{% for f in drift_findings %}
+<div class="finding {{ f.severity }}">
+  <h3>{{ f.title }}</h3>
+  <div class="kv"><span class="sev {{ f.severity }}">{{ f.severity }}</span></div>
+  {% if f.summary %}<p>{{ f.summary }}</p>{% endif %}
+  <div class="kv"><strong>Recommendation:</strong> {{ f.remediation }}</div>
+</div>
+{% endfor %}
+{% else %}
+<p>No security-relevant drift detected between the two snapshots.</p>
+{% endif %}
+{% if drift.added or drift.removed %}
+<div class="kv" style="margin-top:14px">
+  {% if drift.added %}<strong>Policies added (informational):</strong> {{ drift.added|join(', ') }}<br>{% endif %}
+  {% if drift.removed %}<strong>Policies removed:</strong> {{ drift.removed|join(', ') }}{% endif %}
+</div>
+{% endif %}
+{% endif %}
+
+{% if coverage %}
+<h2>Coverage — checks not evaluated</h2>
+<div class="note">
+  These checks could not run because the data they need was not collected. They are counted
+  as risk against the posture score, never as a pass — the tool cannot assess what it cannot see.
+  Grant the missing read access to close these gaps.
+</div>
+<table>
+  <thead><tr><th>Check</th><th>Title</th><th>Why not evaluated</th></tr></thead>
+  <tbody>
+  {% for g in coverage %}
+    <tr>
+      <td>{{ g.rule_id }}</td>
+      <td>{{ g.title }}</td>
+      <td>{{ g.reason }}{% if g.missing %} ({{ g.missing|join(', ') }}){% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+<h2>Methodology &amp; limitations</h2>
+<ul class="plain">
+  {% for label, text in limits %}
+  <li><strong>{{ label }}.</strong> {{ text }}</li>
+  {% endfor %}
+</ul>
 
 <footer>
   {% if scope_note %}<p><strong>Not covered by this assessment:</strong> {{ scope_note }}</p>{% endif %}
