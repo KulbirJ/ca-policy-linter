@@ -168,3 +168,27 @@ coverage-gaps on partial collection; thresholds set; CA013 OR-pairs ruled;
 - Why the collector is the only thing that touches the tenant, and how it's
   still fully tested.
 - Why CA007 now reasons about admins as people, and what that fixes.
+
+### Non-intrusive collection (same day, Q2)
+
+**Concepts covered:**
+- **`.default` scope precision.** App-only `.default` grants exactly the
+  read permissions admin-consented on the app registration - the limit is the
+  granted permissions (all `*.Read.All`), not the scope string. Proof to a
+  client is the app-registration permissions blade + consent record.
+- **Bounded scope = non-intrusive.** The collector reads only the groups and
+  roles the policies reference, never the whole directory. That single choice
+  is what separates an assessment from a directory sync.
+- **JSON $batch (max 20).** Membership reads are combined into batch POSTs of
+  up to 20 (the Graph limit), each sub-request status-checked and 429-retried
+  individually, with `$select=id`/`$top=999` to shrink payload and pages -
+  fewer, gentler round trips.
+- **Shared fate for derived data.** Group sizes are derived from the member
+  fetch, so they must fail together - a size dict that looks collected but is
+  empty would be a false CA011 pass. The collector marks both or neither.
+- **Delta as the scale path.** A drift tool re-snapshots often; delta queries
+  make runs 2+ cheap. Documented now, implementation deferred.
+
+**60-second additions:**
+- What `.default` really grants and how to prove read-only to a client.
+- Why the scan reads only what the policies point at, and batches even that.

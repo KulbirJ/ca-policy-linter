@@ -22,7 +22,7 @@ def _cmd_snapshot(args: argparse.Namespace) -> int:
     load_dotenv()
     config = graph.GraphConfig.from_env()
     token = graph.acquire_token(config)
-    snap = graph.collect_snapshot(graph.build_send(token), tenant_ref=config.tenant_id)
+    snap = graph.collect_snapshot(graph.build_client(token), tenant_ref=config.tenant_id)
     path = snap_mod.save(snap, args.root, args.label)
     print(f"Snapshot written to {path} ({len(snap.policies)} policies)")
     if snap.collection_notes:
