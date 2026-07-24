@@ -1,0 +1,32 @@
+[project]
+name = "ca_linter"
+version = "0.1.0"
+description = "TOOL DESCRIPTION - prioritized, framework-mapped security assessment"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+    "httpx>=0.27",
+    "jinja2>=3.1",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.4"]
+# Add per-tool deps here, e.g. azure: ["msal>=1.28"], aws: ["boto3>=1.34"]
+
+[project.scripts]
+ca-lint = "ca_linter.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

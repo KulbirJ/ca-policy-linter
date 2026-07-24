@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ tool_name }} — {{ client_name }}</title>
+<style>
+  :root { --crit:#a4262c; --high:#c25100; --med:#8a6d00; --low:#4a6572; --ink:#1b1b1f; --line:#e3e3e6; }
+  * { box-sizing:border-box; }
+  body { font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+         color:var(--ink); max-width:900px; margin:0 auto; padding:40px 28px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  h2 { font-size:19px; margin:36px 0 12px; padding-bottom:6px; border-bottom:2px solid var(--line); }
+  .meta { color:#5a5a63; font-size:13px; margin-bottom:28px; }
+  .summary { display:flex; gap:28px; align-items:center; border:1px solid var(--line);
+             border-radius:8px; padding:20px 24px; background:#fafafb; }
+  .score { font-size:44px; font-weight:700; line-height:1; }
+  .score small { display:block; font-size:11px; font-weight:600; letter-spacing:.08em;
+                 text-transform:uppercase; color:#5a5a63; margin-top:6px; }
+  .counts { display:flex; gap:18px; flex-wrap:wrap; }
+  .count b { display:block; font-size:20px; }
+  .count span { font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:#5a5a63; }
+  table { width:100%; border-collapse:collapse; margin-top:8px; font-size:14px; }
+  th,td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:#5a5a63; }
+  .sev { font-weight:700; font-size:12px; letter-spacing:.04em; }
+  .Critical{color:var(--crit)} .High{color:var(--high)} .Medium{color:var(--med)} .Low{color:var(--low)}
+  .finding { border-left:3px solid var(--line); padding:2px 0 2px 18px; margin:22px 0; }
+  .finding.Critical{border-color:var(--crit)} .finding.High{border-color:var(--high)}
+  .finding.Medium{border-color:var(--med)} .finding.Low{border-color:var(--low)}
+  .finding h3 { font-size:16px; margin:0 0 6px; }
+  .kv { font-size:13px; color:#3c3c43; margin:6px 0; }
+  .kv strong { color:var(--ink); }
+  code { background:#f2f2f4; padding:1px 5px; border-radius:3px; font-size:12.5px; }
+  footer { margin-top:44px; padding-top:14px; border-top:1px solid var(--line);
+           font-size:12px; color:#5a5a63; }
+  @media print { body{padding:0;max-width:none} .finding{break-inside:avoid} }
+</style>
+</head>
+<body>
+
+<h1>{{ tool_name }}</h1>
+<div class="meta">{{ client_name }} &middot; Generated {{ generated }} &middot; Read-only assessment</div>
+
+<h2>Executive summary</h2>
+<div class="summary">
+  <div class="score">{{ score }}<small>Posture score</small></div>
+  <div class="counts">
+    {% for sev, n in counts.items() %}
+    <div class="count"><b class="{{ sev }}">{{ n }}</b><span>{{ sev }}</span></div>
+    {% endfor %}
+  </div>
+</div>
+
+{% if top_risks %}
+<p style="margin-top:18px">The three issues to address first:</p>
+<ol>
+  {% for f in top_risks %}
+  <li><strong>{{ f.title }}</strong> — {{ f.summary or f.remediation }}</li>
+  {% endfor %}
+</ol>
+{% else %}
+<p style="margin-top:18px">No findings were identified within the assessed scope.</p>
+{% endif %}
+
+<h2>Findings</h2>
+<table>
+  <thead><tr><th>Severity</th><th>Finding</th><th>Affected</th><th>Framework</th></tr></thead>
+  <tbody>
+  {% for f in findings %}
+    <tr>
+      <td class="sev {{ f.severity }}">{{ f.severity }}</td>
+      <td>{{ f.title }}</td>
+      <td>{{ f.affected|length }}</td>
+      <td>{% for fw, ctrl in f.frameworks.items() %}<code>{{ fw }} {{ ctrl }}</code> {% endfor %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Detail</h2>
+{% for f in findings %}
+<div class="finding {{ f.severity }}">
+  <h3>{{ f.title }}</h3>
+  <div class="kv"><span class="sev {{ f.severity }}">{{ f.severity }}</span>
+    {% if f.effort %} &middot; Remediation effort: {{ f.effort }}{% endif %}</div>
+  {% if f.summary %}<p>{{ f.summary }}</p>{% endif %}
+  {% if f.remediation %}<div class="kv"><strong>Recommendation:</strong> {{ f.remediation }}</div>{% endif %}
+  {% if f.frameworks %}<div class="kv"><strong>Maps to:</strong>
+    {% for fw, ctrl in f.frameworks.items() %}<code>{{ fw }} {{ ctrl }}</code> {% endfor %}</div>{% endif %}
+  {% if f.affected %}<div class="kv"><strong>Affected ({{ f.affected|length }}):</strong>
+    {{ f.affected[:15]|join(', ') }}{% if f.affected|length > 15 %} … and {{ f.affected|length - 15 }} more{% endif %}</div>{% endif %}
+</div>
+{% endfor %}
+
+<footer>
+  {% if scope_note %}<p><strong>Not covered by this assessment:</strong> {{ scope_note }}</p>{% endif %}
+  <p>Read-only assessment. No changes were made to the target environment.</p>
+</footer>
+
+</body>
+</html>
