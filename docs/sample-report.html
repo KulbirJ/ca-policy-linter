@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Conditional Access Linter — Contoso (Demo Lab)</title>
+<style>
+  :root { --crit:#a4262c; --high:#c25100; --med:#8a6d00; --low:#4a6572; --ink:#1b1b1f; --line:#e3e3e6; }
+  * { box-sizing:border-box; }
+  body { font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+         color:var(--ink); max-width:900px; margin:0 auto; padding:40px 28px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  h2 { font-size:19px; margin:36px 0 12px; padding-bottom:6px; border-bottom:2px solid var(--line); }
+  h3 { font-size:16px; margin:0 0 6px; }
+  .meta { color:#5a5a63; font-size:13px; margin-bottom:28px; }
+  .summary { display:flex; gap:28px; align-items:center; border:1px solid var(--line);
+             border-radius:8px; padding:20px 24px; background:#fafafb; }
+  .score { font-size:44px; font-weight:700; line-height:1; }
+  .score small { display:block; font-size:11px; font-weight:600; letter-spacing:.08em;
+                 text-transform:uppercase; color:#5a5a63; margin-top:6px; }
+  .counts { display:flex; gap:18px; flex-wrap:wrap; }
+  .count b { display:block; font-size:20px; }
+  .count span { font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:#5a5a63; }
+  .coverage-line { font-size:13px; color:#5a5a63; margin-top:10px; }
+  table { width:100%; border-collapse:collapse; margin-top:8px; font-size:14px; }
+  th,td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:#5a5a63; }
+  .sev { font-weight:700; font-size:12px; letter-spacing:.04em; }
+  .Critical{color:var(--crit)} .High{color:var(--high)} .Medium{color:var(--med)} .Low{color:var(--low)}
+  .finding { border-left:3px solid var(--line); padding:2px 0 2px 18px; margin:22px 0; }
+  .finding.Critical{border-color:var(--crit)} .finding.High{border-color:var(--high)}
+  .finding.Medium{border-color:var(--med)} .finding.Low{border-color:var(--low)}
+  .kv { font-size:13px; color:#3c3c43; margin:6px 0; }
+  .kv strong { color:var(--ink); }
+  .note { background:#fbf6ec; border:1px solid #ece0c4; border-radius:6px; padding:12px 16px;
+          font-size:13px; margin:12px 0; }
+  ul.plain { margin:8px 0; padding-left:20px; }
+  .tag { display:inline-block; background:var(--crit); color:#fff; font-size:10px; font-weight:700;
+         letter-spacing:.05em; text-transform:uppercase; padding:1px 6px; border-radius:3px; }
+  code { background:#f2f2f4; padding:1px 5px; border-radius:3px; font-size:12.5px; }
+  footer { margin-top:44px; padding-top:14px; border-top:1px solid var(--line);
+           font-size:12px; color:#5a5a63; }
+  @media print { body{padding:0;max-width:none} .finding{break-inside:avoid} }
+</style>
+</head>
+<body>
+
+<h1>Conditional Access Linter</h1>
+<div class="meta">Contoso (Demo Lab) &middot; Generated 2026-07-24 &middot; Read-only assessment</div>
+
+<h2>Executive summary</h2>
+<div class="summary">
+  <div class="score">21<small>Posture score / 100</small></div>
+  <div class="counts">
+    
+    <div class="count"><b class="Critical">2</b><span>Critical</span></div>
+    
+    <div class="count"><b class="High">5</b><span>High</span></div>
+    
+    <div class="count"><b class="Medium">4</b><span>Medium</span></div>
+    
+    <div class="count"><b class="Low">1</b><span>Low</span></div>
+    
+  </div>
+</div>
+<div class="coverage-line">
+  16 of 16 checks evaluated.
+  
+</div>
+
+
+<p style="margin-top:18px">The issues to address first:</p>
+<ol>
+  
+  <li><strong>Privileged directory roles not covered by an MFA-requiring policy</strong> — Unprotected admin roles are the highest-value bypass in the tenant.</li>
+  
+  <li><strong>Legacy authentication is not blocked (enforced) for all users</strong> — Legacy auth bypasses MFA; only an enforced block closes the gap.</li>
+  
+  <li><strong>Policy targets nobody (empty audience or zero-member group)</strong> — An enabled policy applying to no one protects no one.</li>
+  
+</ol>
+
+
+<h2>Findings</h2>
+
+<table>
+  <thead><tr><th>Severity</th><th>Finding</th><th>Affected</th><th>Framework</th></tr></thead>
+  <tbody>
+  
+    <tr>
+      <td class="sev Critical">Critical</td>
+      <td>Privileged directory roles not covered by an MFA-requiring policy</td>
+      <td>2</td>
+      <td><code>MCSB PA-7</code> <code>CIS M365 5.2.2.1</code> </td>
+    </tr>
+  
+    <tr>
+      <td class="sev Critical">Critical</td>
+      <td>Legacy authentication is not blocked (enforced) for all users</td>
+      <td>1</td>
+      <td><code>MCSB IM-6</code> <code>CIS M365 5.2.2.3</code> </td>
+    </tr>
+  
+    <tr>
+      <td class="sev High">High</td>
+      <td>Policy targets nobody (empty audience or zero-member group)</td>
+      <td>1</td>
+      <td><code>MCSB IM-7</code> </td>
+    </tr>
+  
+    <tr>
+      <td class="sev High">High</td>
+      <td>No baseline policy requires MFA for all users</td>
+      <td>1</td>
+      <td><code>MCSB IM-6</code> <code>CIS M365 5.2.2.2</code> </td>
+    </tr>
+  
+    <tr>
+      <td class="sev High">High</td>
+      <td>Exclusion sprawl - excluded group exceeds threshold</td>
+      <td>1</td>
+      <td><code>MCSB IM-7</code> </td>
+    </tr>
+  
+    <tr>
+      <td class="sev High">High</td>
+      <td>Grant controls weakened by OR, or absent entirely</td>
+      <td>1</td>
+      <td><code>MCSB IM-6</code> </td>
+    </tr>
+  
+    <tr>
+      <td class="sev High">High</td>
+      <td>Guests / external users not covered by an MFA-requiring policy</td>
+      <td>1</td>
+      <td><code>MCSB IM-6</code> <code>CIS M365 5.2.2.2</code> </td>
+    </tr>
+  
+    <tr>
+      <td class="sev Medium">Medium</td>
+      <td>Break-glass account bypasses all policies without compensating alerting</td>
+      <td>2</td>
+      <td><code>MCSB IM-2</code> </td>
+    </tr>
+  
+    <tr>
+      <td class="sev Medium">Medium</td>
+      <td>Report-only policy appears production-intended and is stale</td>
+      <td>1</td>
+      <td><code>MCSB IM-7</code> </td>
+    </tr>
+  
+    <tr>
+      <td class="sev Medium">Medium</td>
+      <td>Policy is fully configured but disabled</td>
+      <td>1</td>
+      <td><code>MCSB IM-7</code> </td>
+    </tr>
+  
+    <tr>
+      <td class="sev Medium">Medium</td>
+      <td>Stale exclusions - excluded principal with no recent sign-in</td>
+      <td>1</td>
+      <td><code>MCSB IM-7</code> </td>
+    </tr>
+  
+    <tr>
+      <td class="sev Low">Low</td>
+      <td>No session controls on guest / external access</td>
+      <td>1</td>
+      <td><code>MCSB IM-7</code> <code>CIS M365 5.2.2.4</code> </td>
+    </tr>
+  
+  </tbody>
+</table>
+
+
+<div class="finding Critical">
+  <h3>Privileged directory roles not covered by an MFA-requiring policy</h3>
+  <div class="kv"><span class="sev Critical">Critical</span>
+     &middot; Remediation effort: Low - config change</div>
+  <p>Unprotected admin roles are the highest-value bypass in the tenant.</p>
+  <div class="kv"><strong>Recommendation:</strong> Require MFA (ideally phishing-resistant authentication strength) for all privileged directory roles via an enabled Conditional Access policy targeting those roles.</div>
+  <div class="kv"><strong>Maps to:</strong>
+    <code>MCSB PA-7</code> <code>CIS M365 5.2.2.1</code> </div>
+  <div class="kv"><strong>Affected (2):</strong>
+    Exchange Administrator, Privileged Role Administrator</div>
+</div>
+
+<div class="finding Critical">
+  <h3>Legacy authentication is not blocked (enforced) for all users</h3>
+  <div class="kv"><span class="sev Critical">Critical</span>
+     &middot; Remediation effort: Low - config change</div>
+  <p>Legacy auth bypasses MFA; only an enforced block closes the gap.</p>
+  <div class="kv"><strong>Recommendation:</strong> Create and ENABLE a Conditional Access policy that blocks legacy authentication client apps (Exchange ActiveSync and 'other') for all users. Move any report-only legacy-auth block to enabled after reviewing sign-in impact.</div>
+  <div class="kv"><strong>Maps to:</strong>
+    <code>MCSB IM-6</code> <code>CIS M365 5.2.2.3</code> </div>
+  <div class="kv"><strong>Affected (1):</strong>
+    Legacy-auth block exists only in report-only: Block legacy authentication (report only)</div>
+</div>
+
+<div class="finding High">
+  <h3>Policy targets nobody (empty audience or zero-member group)</h3>
+  <div class="kv"><span class="sev High">High</span>
+     &middot; Remediation effort: Low - config change</div>
+  <p>An enabled policy applying to no one protects no one.</p>
+  <div class="kv"><strong>Recommendation:</strong> Review the assignment. Either scope the policy to a real audience or remove it - an enabled policy that applies to no one is a false sense of protection and hides intent from the next reviewer.</div>
+  <div class="kv"><strong>Maps to:</strong>
+    <code>MCSB IM-7</code> </div>
+  <div class="kv"><strong>Affected (1):</strong>
+    Contractor access (all targeted groups have zero members)</div>
+</div>
+
+<div class="finding High">
+  <h3>No baseline policy requires MFA for all users</h3>
+  <div class="kv"><span class="sev High">High</span>
+     &middot; Remediation effort: Low - config change</div>
+  <p>Without an all-user MFA baseline, coverage depends on per-group policies.</p>
+  <div class="kv"><strong>Recommendation:</strong> Deploy an enabled Conditional Access policy requiring MFA for all users across all cloud apps, with only documented exclusions.</div>
+  <div class="kv"><strong>Maps to:</strong>
+    <code>MCSB IM-6</code> <code>CIS M365 5.2.2.2</code> </div>
+  <div class="kv"><strong>Affected (1):</strong>
+    No enabled policy requires MFA for all users across all cloud apps</div>
+</div>
+
+<div class="finding High">
+  <h3>Exclusion sprawl - excluded group exceeds threshold</h3>
+  <div class="kv"><span class="sev High">High</span>
+     &middot; Remediation effort: Medium - membership review</div>
+  <p>A large excluded group silently repeals the policy for those users.</p>
+  <div class="kv"><strong>Recommendation:</strong> Shrink or justify large exclusion groups. Every excluded member is outside the control; a big exclusion quietly repeals the policy for a large slice of the tenant.</div>
+  <div class="kv"><strong>Maps to:</strong>
+    <code>MCSB IM-7</code> </div>
+  <div class="kv"><strong>Affected (1):</strong>
+    Require MFA for staff excludes group grp-excluded-huge (1200 users, 60% of tenant)</div>
+</div>
+
+<div class="finding High">
+  <h3>Grant controls weakened by OR, or absent entirely</h3>
+  <div class="kv"><span class="sev High">High</span>
+     &middot; Remediation effort: Low - config change</div>
+  <p>An OR between MFA and a device state is a bypass, not a convenience.</p>
+  <div class="kv"><strong>Recommendation:</strong> Avoid OR-ing MFA with a weaker control such as hybrid/domain-joined device, which lets device state bypass MFA. 'MFA OR compliant device' is acceptable. Ensure every enabled policy grants or blocks something.</div>
+  <div class="kv"><strong>Maps to:</strong>
+    <code>MCSB IM-6</code> </div>
+  <div class="kv"><strong>Affected (1):</strong>
+    Admin access - MFA or hybrid join (MFA OR domainJoinedDevice - MFA is bypassable)</div>
+</div>
+
+<div class="finding High">
+  <h3>Guests / external users not covered by an MFA-requiring policy</h3>
+  <div class="kv"><span class="sev High">High</span>
+     &middot; Remediation effort: Low - config change</div>
+  <p>External identities frequently sit outside the MFA baseline.</p>
+  <div class="kv"><strong>Recommendation:</strong> Require MFA for guest and external users via an enabled policy targeting GuestsOrExternalUsers - external identities are a common lateral-movement path and are often left uncovered.</div>
+  <div class="kv"><strong>Maps to:</strong>
+    <code>MCSB IM-6</code> <code>CIS M365 5.2.2.2</code> </div>
+  <div class="kv"><strong>Affected (1):</strong>
+    No enabled policy requires MFA for guest / external users</div>
+</div>
+
+<div class="finding Medium">
+  <h3>Break-glass account bypasses all policies without compensating alerting</h3>
+  <div class="kv"><span class="sev Medium">Medium</span>
+     &middot; Remediation effort: Low - alerting config</div>
+  <p>An account excluded from enforcement must be monitored on use.</p>
+  <div class="kv"><strong>Recommendation:</strong> Where an emergency-access account is excluded from enforcement, compensate with a high-priority alert on every sign-in by that account (this tool cannot see alert rules, so verify manually).</div>
+  <div class="kv"><strong>Maps to:</strong>
+    <code>MCSB IM-2</code> </div>
+  <div class="kv"><strong>Affected (2):</strong>
+    bg-user-1, grp-breakglass</div>
+</div>
+
+<div class="finding Medium">
+  <h3>Report-only policy appears production-intended and is stale</h3>
+  <div class="kv"><span class="sev Medium">Medium</span>
+     &middot; Remediation effort: Low - decision + config</div>
+  <p>A report-only policy left for weeks enforces nothing while looking active.</p>
+  <div class="kv"><strong>Recommendation:</strong> Review each stale report-only policy: enable it if it is meant to enforce, or retire it. Report-only observes but protects nothing.</div>
+  <div class="kv"><strong>Maps to:</strong>
+    <code>MCSB IM-7</code> </div>
+  <div class="kv"><strong>Affected (1):</strong>
+    Block legacy authentication (report only) (report-only for ~114 days)</div>
+</div>
+
+<div class="finding Medium">
+  <h3>Policy is fully configured but disabled</h3>
+  <div class="kv"><span class="sev Medium">Medium</span>
+     &middot; Remediation effort: Low - decision + config</div>
+  <p>A configured policy switched off may be an accidental protection gap.</p>
+  <div class="kv"><strong>Recommendation:</strong> Confirm intent for each disabled-but-configured policy: enable it, or delete it so the policy set reflects what is actually enforced.</div>
+  <div class="kv"><strong>Maps to:</strong>
+    <code>MCSB IM-7</code> </div>
+  <div class="kv"><strong>Affected (1):</strong>
+    Require compliant device - Sales (disabled)</div>
+</div>
+
+<div class="finding Medium">
+  <h3>Stale exclusions - excluded principal with no recent sign-in</h3>
+  <div class="kv"><span class="sev Medium">Medium</span>
+     &middot; Remediation effort: Medium - access review</div>
+  <p>An excluded account that never signs in is a forgotten standing bypass.</p>
+  <div class="kv"><strong>Recommendation:</strong> Remove excluded principals that no longer sign in. Stale exclusions accumulate risk: an unused excluded account is a standing bypass no one is watching.</div>
+  <div class="kv"><strong>Maps to:</strong>
+    <code>MCSB IM-7</code> </div>
+  <div class="kv"><strong>Affected (1):</strong>
+    Require MFA for staff excludes svc-legacy-1 (no sign-in ~569 days)</div>
+</div>
+
+<div class="finding Low">
+  <h3>No session controls on guest / external access</h3>
+  <div class="kv"><span class="sev Low">Low</span>
+     &middot; Remediation effort: Low - config change</div>
+  <p>Unmanaged guest sessions without time-boxing persist far too long.</p>
+  <div class="kv"><strong>Recommendation:</strong> Apply sign-in frequency and/or persistent-browser session controls to guest and external access so unmanaged sessions are time-boxed rather than lasting until token expiry.</div>
+  <div class="kv"><strong>Maps to:</strong>
+    <code>MCSB IM-7</code> <code>CIS M365 5.2.2.4</code> </div>
+  <div class="kv"><strong>Affected (1):</strong>
+    Guest access - compliant device</div>
+</div>
+
+
+
+
+
+
+
+<h2>Methodology &amp; limitations</h2>
+<ul class="plain">
+  
+  <li><strong>Point-in-time.</strong> A snapshot reflects the tenant state at the capture instant. Findings speak only to that moment, not to what was enforced before or after it.</li>
+  
+  <li><strong>Configuration, not enforcement.</strong> Reading policy definitions shows what is configured, not what is enforced at run time. Report-only policies, OR-bypass paths, conditions that rarely trigger, token lifetime, and application-level legacy-auth weaknesses are outside what policy JSON can prove. This tool assesses Conditional Access posture, not the full identity attack surface.</li>
+  
+</ul>
+
+<footer>
+  <p><strong>Not covered by this assessment:</strong> Guest lifecycle and PIM configuration.</p>
+  <p>Framework mappings: MCSB v1 · CIS Microsoft 365 Foundations Benchmark v4.0.0. Findings without a
+  CIS control map to MCSB only where no equivalent CIS Conditional Access control exists.</p>
+  <p>Read-only assessment. No changes were made to the target environment.</p>
+</footer>
+
+</body>
+</html>
