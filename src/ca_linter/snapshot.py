@@ -55,6 +55,8 @@ DOMAIN_GROUP_SIZES = "group_sizes"
 DOMAIN_ROLE_NAMES = "role_names"
 DOMAIN_SIGN_IN_RECENCY = "sign_in_recency"
 DOMAIN_NAMED_LOCATIONS = "named_locations"
+DOMAIN_ROLE_MEMBERS = "role_members"  # {roleTemplateId: [principalId]} - for CA007-B
+DOMAIN_GROUP_MEMBERS = "group_members"  # {groupId: [principalId]} - for CA007-B
 
 ALL_DOMAINS = (
     DOMAIN_POLICIES,
@@ -62,6 +64,8 @@ ALL_DOMAINS = (
     DOMAIN_ROLE_NAMES,
     DOMAIN_SIGN_IN_RECENCY,
     DOMAIN_NAMED_LOCATIONS,
+    DOMAIN_ROLE_MEMBERS,
+    DOMAIN_GROUP_MEMBERS,
 )
 
 _TIMESTAMP_FMT = "%Y%m%dT%H%M%SZ"

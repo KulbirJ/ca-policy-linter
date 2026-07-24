@@ -42,8 +42,10 @@ def test_coverage_gap_does_not_flatter_the_score():
         snap_mod.DOMAIN_NAMED_LOCATIONS,
     ]
     gapped = posture.assess(snap)
-    assert set(gapped.summary.not_evaluated) >= {"CA006", "CA011", "CA012"}
-    assert gapped.summary.evaluated == 13
+    # CA006/CA011 (group_sizes), CA012 (sign_in_recency), CA007 (role/group
+    # members) all lose their data and become coverage gaps.
+    assert set(gapped.summary.not_evaluated) >= {"CA006", "CA007", "CA011", "CA012"}
+    assert gapped.summary.evaluated == 12
     # A not-evaluated rule is counted as risk, so hiding data can't raise the score.
     assert gapped.summary.score <= full
 

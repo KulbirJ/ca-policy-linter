@@ -24,7 +24,13 @@ nobody."
 
 from __future__ import annotations
 
-from ..snapshot import DOMAIN_GROUP_SIZES, DOMAIN_POLICIES, DOMAIN_ROLE_NAMES, Snapshot
+from ..snapshot import (
+    DOMAIN_GROUP_MEMBERS,
+    DOMAIN_GROUP_SIZES,
+    DOMAIN_POLICIES,
+    DOMAIN_ROLE_MEMBERS,
+    Snapshot,
+)
 from . import _policy as P
 from .base import rule
 
@@ -72,16 +78,36 @@ def check_targets_nobody(snap: Snapshot) -> list[str]:
     return offenders
 
 
-def _mfa_covered_roles(snap: Snapshot) -> set[str]:
-    covered: set[str] = set()
-    priv = set(P.PRIVILEGED_ROLE_TEMPLATE_IDS)
+def _principal_groups(principal: str, group_members: dict[str, list[str]]) -> set[str]:
+    return {gid for gid, members in group_members.items() if principal in members}
+
+
+def _principal_has_mfa(
+    snap: Snapshot, principal: str, roles_held: set[str], group_members: dict[str, list[str]]
+) -> bool:
+    """Does an enabled MFA policy actually apply to this admin principal?
+
+    Accounts for exclusions (user or group) and narrowing conditions (a policy
+    scoped to risky sign-ins does not protect a normal admin login), so a
+    policy is only credited when it genuinely covers the principal.
+    """
+    pgroups = _principal_groups(principal, group_members)
     for p in snap.policies:
-        if not (P.is_enabled(p) and P.requires_mfa(p)):
+        if not (P.is_enabled(p) and P.requires_mfa(p)) or P.is_conditionally_narrowed(p):
             continue
-        if P.targets_all_users(p):
-            covered |= priv - set(P.exclude_roles(p))
-        covered |= set(P.include_roles(p)) & priv
-    return covered
+        if principal in P.exclude_users(p) or pgroups & set(P.exclude_groups(p)):
+            continue
+        if roles_held & set(P.exclude_roles(p)):
+            continue
+        applies = (
+            P.targets_all_users(p)
+            or principal in P.include_users(p)
+            or bool(pgroups & set(P.include_groups(p)))
+            or bool(roles_held & set(P.include_roles(p)))
+        )
+        if applies:
+            return True
+    return False
 
 
 @rule(
@@ -95,14 +121,29 @@ def _mfa_covered_roles(snap: Snapshot) -> set[str]:
         "policy targeting those roles."
     ),
     effort="Low - config change",
-    requires=(DOMAIN_POLICIES, DOMAIN_ROLE_NAMES),
+    requires=(DOMAIN_POLICIES, DOMAIN_ROLE_MEMBERS, DOMAIN_GROUP_MEMBERS),
     summary="Unprotected admin roles are the highest-value bypass in the tenant.",
 )
 def check_privileged_roles_mfa(snap: Snapshot) -> list[str]:
+    """CA007-B (decision D15): resolve real admin principals and check each is
+    actually covered - not merely that a policy names their role."""
     names = P.role_names(snap)
-    covered = _mfa_covered_roles(snap)
-    uncovered = set(P.PRIVILEGED_ROLE_TEMPLATE_IDS) - covered
-    return sorted(names.get(r, P.PRIVILEGED_ROLE_TEMPLATE_IDS[r]) for r in uncovered)
+    role_members: dict[str, list[str]] = snap.context.get("role_members", {})
+    group_members: dict[str, list[str]] = snap.context.get("group_members", {})
+
+    # Map each admin principal to the privileged roles they hold.
+    admins: dict[str, set[str]] = {}
+    for template_id, principals in role_members.items():
+        if template_id not in P.PRIVILEGED_ROLE_TEMPLATE_IDS:
+            continue
+        for principal in principals:
+            admins.setdefault(principal, set()).add(template_id)
+
+    uncovered_roles: set[str] = set()
+    for principal, roles_held in admins.items():
+        if not _principal_has_mfa(snap, principal, roles_held, group_members):
+            uncovered_roles |= roles_held
+    return sorted(names.get(r, P.PRIVILEGED_ROLE_TEMPLATE_IDS[r]) for r in uncovered_roles)
 
 
 @rule(

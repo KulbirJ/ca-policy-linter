@@ -14,10 +14,22 @@ TOOL_NAME = "Conditional Access Linter"
 
 
 def _cmd_snapshot(args: argparse.Namespace) -> int:
-    raise SystemExit(
-        "`ca-lint snapshot` needs the Graph collector (graph.py), delivered in the "
-        "next increment. Until then, provide a snapshot file to `lint` / `diff`."
-    )
+    # Imported lazily so lint/diff never require network libraries or creds.
+    from dotenv import load_dotenv
+
+    from . import graph
+
+    load_dotenv()
+    config = graph.GraphConfig.from_env()
+    token = graph.acquire_token(config)
+    snap = graph.collect_snapshot(graph.build_send(token), tenant_ref=config.tenant_id)
+    path = snap_mod.save(snap, args.root, args.label)
+    print(f"Snapshot written to {path} ({len(snap.policies)} policies)")
+    if snap.collection_notes:
+        print("Collection notes (checks that will report 'not evaluated'):")
+        for note in snap.collection_notes:
+            print(f"  - {note}")
+    return 0
 
 
 def _cmd_lint(args: argparse.Namespace) -> int:

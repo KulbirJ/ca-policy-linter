@@ -5,9 +5,11 @@
   "tenant_ref": "SYNTHETIC-contoso-demo",
   "policy_count": 6,
   "available_domains": [
+    "group_members",
     "group_sizes",
     "named_locations",
     "policies",
+    "role_members",
     "role_names",
     "sign_in_recency"
   ],
@@ -43,6 +45,23 @@
     "sign_in_recency": {
       "svc-legacy-1": "2025-01-01T00:00:00+00:00",
       "bg-user-1": "2025-01-01T00:00:00+00:00"
+    },
+    "role_members": {
+      "62e90394-69f5-4237-9190-012177145e10": ["admin-1"],
+      "194ae4cb-b126-40b2-bd5b-6091b380977d": ["admin-1"],
+      "e8611ab8-c189-46e8-94e1-60213ab1f814": ["admin-2"],
+      "29232cdf-9323-42fd-ade2-1d097af3e4de": ["admin-2"],
+      "f28a1f50-f6e7-4571-818b-6a12f2af6b6c": [],
+      "fe930be7-5e62-47db-91af-98c3a49a38b1": [],
+      "9b895d92-2cd3-44c7-9d02-a6ac2d5ea5c3": [],
+      "b1be1c3e-b65d-4f19-8427-f6fa0d97feb9": []
+    },
+    "group_members": {
+      "grp-all-staff": ["user-a", "user-b"],
+      "grp-excluded-huge": ["svc-legacy-1"],
+      "grp-breakglass": ["bg-user-1"],
+      "grp-sales": ["sales-1"],
+      "grp-empty": []
     }
   },
   "policies": [

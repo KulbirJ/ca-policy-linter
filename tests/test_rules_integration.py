@@ -58,10 +58,11 @@ def test_anchor_rules_are_critical():
 def test_ca007_lists_uncovered_privileged_roles():
     findings, _ = _run()
     ca007 = next(f for f in findings if f.check == "CA007")
-    # Global Admin + Security Admin are covered by policy 4; the rest are not.
+    # admin-1 (Global + Security Admin) is covered by policy 4; admin-2
+    # (Privileged Role + Exchange Admin) is covered by nothing.
     assert "Global Administrator" not in ca007.affected
-    assert "Privileged Role Administrator" in ca007.affected
-    assert len(ca007.affected) == 6
+    assert "Security Administrator" not in ca007.affected
+    assert set(ca007.affected) == {"Exchange Administrator", "Privileged Role Administrator"}
 
 
 def test_missing_domain_marks_rules_not_evaluated():

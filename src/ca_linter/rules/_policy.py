@@ -177,6 +177,24 @@ def created(p: dict) -> str:
     return p.get("createdDateTime", "") or ""
 
 
+def sign_in_risk_levels(p: dict) -> list[str]:
+    return p.get("conditions", {}).get("signInRiskLevels", []) or []
+
+
+def user_risk_levels(p: dict) -> list[str]:
+    return p.get("conditions", {}).get("userRiskLevels", []) or []
+
+
+def is_conditionally_narrowed(p: dict) -> bool:
+    """True if conditions gate the policy so it does NOT apply to a normal sign-in.
+
+    A policy scoped to risky sign-ins (sign-in or user risk levels set) does not
+    protect an ordinary admin login, so it must not be credited as blanket
+    coverage - this is the false-negative CA007 is designed to avoid.
+    """
+    return bool(sign_in_risk_levels(p) or user_risk_levels(p))
+
+
 # --- snapshot context accessors (thresholds, break-glass, tenant scale) ---
 # Thresholds are decision D11 defaults; the CLI may override them by writing
 # into snapshot.context at lint time, so rules read them here, never hardcode.

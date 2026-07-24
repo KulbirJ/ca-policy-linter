@@ -141,3 +141,30 @@ coverage-gaps on partial collection; thresholds set; CA013 OR-pairs ruled;
 **60-second additions:**
 - Why a partial-but-honest framework mapping beats a complete-but-guessed one.
 - Why yesterday's regression should outrank last year's known issue up top.
+
+### Graph collector + CA007-B (same day)
+
+**Concepts covered:**
+- **The network boundary is one module.** graph.py is the only networked code;
+  its collection/paging/retry logic takes an injectable `send`, so everything
+  but token acquisition is unit-tested offline with canned Graph JSON.
+- **Graceful degradation as a design property (D10).** Each data domain is
+  collected independently; a 503 on group membership records a note and omits
+  the domain, so dependent rules report "not evaluated" instead of a false
+  pass. Verified by a test that fails one endpoint and asserts the rest survive.
+- **Secret-safe failures.** Config validation names the missing variable and
+  never echoes a secret; token-acquisition failure reports the provider error,
+  not the token. A test asserts a supplied secret never appears in an error.
+- **CA007-B: principals, not role names (D15).** The accurate admin-MFA check
+  resolves the actual people holding privileged roles, then verifies each is
+  covered by a policy that applies to them - accounting for group/user
+  exclusions and risk-narrowed conditions that the role-set-only check waved
+  through. It requires role_members + group_members, so without that
+  collection it honestly reports "not evaluated" rather than guessing.
+- **Retry-After over fixed backoff (D9).** Honouring the server's stated wait
+  is both correct and respectful of Graph's throttling contract.
+
+**60-second additions:**
+- Why the collector is the only thing that touches the tenant, and how it's
+  still fully tested.
+- Why CA007 now reasons about admins as people, and what that fixes.
