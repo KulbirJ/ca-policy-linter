@@ -68,3 +68,28 @@ coverage-gaps on partial collection; thresholds set; CA013 OR-pairs ruled;
 **60-second additions:**
 - Why report-only equals "not enforced" and how the tool proves it.
 - Why an OR in grant controls can silently defeat MFA.
+
+### Analysis increment (same day) — drift + normalized score
+
+**Concepts covered:**
+- **Two-tier drift (D4).** Diff keys on policy id, so a rename is a modification
+  (informational), not delete+add that would erase history. Security-relevant
+  changes (state flip, grant control removed, exclusion/assignment grown,
+  session control removed) are separated from cosmetic ones.
+- **Normalized posture score (D7a).** Score = 100 x (1 - realized/at-stake),
+  where at-stake is the summed severity weight of every APPLICABLE rule.
+  Realized risk is a subset of at-stake, so the score is bounded [0,100] by
+  construction, never saturates, and is monotonic under remediation. Demo
+  tenant moved from a blunt 0 to a meaningful 21/100.
+- **A coverage gap counts as risk, not a free pass.** Not-evaluated rules stay
+  in the denominator AND their weight in the numerator, so withholding data
+  can't raise the score (demo scores 21 whether three rules fire or are
+  unevaluated). This is what makes the score comparable across runs and gives
+  clients a reason to grant the read scopes.
+- **Separation of concerns for severity.** Diff reports facts about change;
+  turning a drift into a ranked Finding with a severity is a separate logged
+  decision, so no module invents severities.
+
+**60-second additions:**
+- Why the score is "residual risk across checks that apply to you."
+- Why a check we couldn't run counts against you, not for you.

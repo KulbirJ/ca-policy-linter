@@ -128,5 +128,18 @@ Claude records the outcome here.
 | D13 | Tenant profile input (D6) | CLI flag / profile file / inferred | **Approved via "Go"**: `--intune {yes,no,unknown}` flag; only CA010 reads it; unknown → default Medium | 2026-07-24 |
 | D14 | README/test fixtures under D3 | synthetic committed / gitignored | **Approved via "Go"**: `tests/fixtures/` holds a synthetic hand-built demo tenant (invented GUIDs, no real client) — committed; real captures stay gitignored | 2026-07-24 |
 
+| D15 | CA007 accuracy | A: condition/exclusion-aware but role-set based (cheap) / B: principal-based using role-member + group-member data (accurate, needs collection) | **Option B.** CA007 resolves actual admin principals and checks each is covered (not excluded via group, not gutted by narrowing conditions). Needs new data domains `role_members` + `group_members` | 2026-07-24 |
+| D16 | Posture score normalization (refines D7) | D7a applicable-rules denominator / D7b evaluated-rules denominator | **D7a.** Denominator = all applicable rules (stable across runs). Not-evaluated rules stay in the denominator counted as their severity weight (never flatter the score); score always shown next to "N of 16 evaluated" | 2026-07-24 |
+
+**Scope flag on D15 (CLAUDE.md rule 8).** Option B is the right accuracy call
+but it materially expands the Week-2 build: two new Graph collections (privileged
+role members, group members) and heavier CA007 logic — 2-3 hrs over Option A,
+landing in the graph.py collector which is the last increment. To protect the
+Friday ship gate, CA007 is built to the B design NOW but gated on the new
+domains via `requires=`; if the collector for them doesn't land by Friday, CA007
+reports **"not evaluated: needs role-member + group-member data"** via the
+existing coverage machinery rather than blocking the release. The accuracy ships
+when the collector does. J to confirm this sequencing.
+
 All open items resolved by J's "Go" on 2026-07-24. Ship-date Friday still to be
 confirmed against the Notion Ship Tracker (not a security decision).
