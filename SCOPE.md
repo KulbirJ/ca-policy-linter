@@ -130,6 +130,8 @@ Claude records the outcome here.
 
 | D15 | CA007 accuracy | A: condition/exclusion-aware but role-set based (cheap) / B: principal-based using role-member + group-member data (accurate, needs collection) | **Option B.** CA007 resolves actual admin principals and checks each is covered (not excluded via group, not gutted by narrowing conditions). Needs new data domains `role_members` + `group_members` | 2026-07-24 |
 | D16 | Posture score normalization (refines D7) | D7a applicable-rules denominator / D7b evaluated-rules denominator | **D7a.** Denominator = all applicable rules (stable across runs). Not-evaluated rules stay in the denominator counted as their severity weight (never flatter the score); score always shown next to "N of 16 evaluated" | 2026-07-24 |
+| D17 | Drift finding severity | 1: inherit undermined rule's severity / 2: flat band / 3: per-change-type table | **Option 1.** A security-relevant drift inherits the severity of the rule it undermines. Concrete change-kind → rule mapping table to be approved with the report increment | 2026-07-24 |
+| D18 | Diff treats an added grant control | benign / context-aware | **Fix (Q1).** Under an OR operator, adding a weak control (hybrid/domain-joined) alongside MFA, or flipping operator AND→OR, is flagged as a security-relevant regression; adding compliantDevice (D12-acceptable) stays informational | 2026-07-24 |
 
 **Scope flag on D15 (CLAUDE.md rule 8).** Option B is the right accuracy call
 but it materially expands the Week-2 build: two new Graph collections (privileged

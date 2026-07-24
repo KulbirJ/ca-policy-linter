@@ -59,6 +59,49 @@ def test_exclusion_growth_is_relevant():
     assert any(c.kind == "exclusion" and c.security_relevant for c in drift.changes)
 
 
+def test_added_weak_control_under_or_is_a_regression():
+    # "Require MFA for staff" is OR {mfa}. Adding domainJoinedDevice under OR
+    # means a hybrid-joined device now skips MFA - a regression, not a gain.
+    old, new = _load_pair()
+    _find(new.policies, "Require MFA for staff")["grantControls"]["builtInControls"] = [
+        "mfa",
+        "domainJoinedDevice",
+    ]
+    report = diff_snapshots(old, new)
+    drift = next(m for m in report.modified if m.name == "Require MFA for staff")
+    assert any(
+        c.kind == "grant-control" and c.security_relevant and "bypassable" in c.detail
+        for c in drift.changes
+    )
+
+
+def test_added_compliant_device_under_or_stays_informational():
+    # "MFA OR compliant device" is acceptable (D12), so adding compliantDevice
+    # is not flagged as a regression.
+    old, new = _load_pair()
+    _find(new.policies, "Require MFA for staff")["grantControls"]["builtInControls"] = [
+        "mfa",
+        "compliantDevice",
+    ]
+    report = diff_snapshots(old, new)
+    drift = next(m for m in report.modified if m.name == "Require MFA for staff")
+    grant_changes = [c for c in drift.changes if c.kind == "grant-control"]
+    assert grant_changes and all(not c.security_relevant for c in grant_changes)
+
+
+def test_operator_flip_and_to_or_is_relevant():
+    old, new = _load_pair()
+    p = _find(new.policies, "Require MFA for staff")
+    _find(old.policies, "Require MFA for staff")["grantControls"]["operator"] = "AND"
+    p["grantControls"]["operator"] = "OR"
+    report = diff_snapshots(old, new)
+    drift = next(m for m in report.modified if m.name == "Require MFA for staff")
+    assert any(
+        c.kind == "grant-control" and c.security_relevant and "AND -> OR" in c.detail
+        for c in drift.changes
+    )
+
+
 def test_rename_is_informational_only():
     old, new = _load_pair()
     _find(new.policies, "Contractor access")["displayName"] = "External Contractor Access"

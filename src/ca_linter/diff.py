@@ -6,8 +6,11 @@ What it does: compares two snapshots and reports policies added, removed, or
 modified. Modifications are classified two ways (decision D4): security-
 relevant changes (state flipped, MFA/grant control removed, exclusions grown,
 assignment broadened, session control removed) are called out; cosmetic
-changes (a renamed policy) are listed as informational. This is the "what
-changed since the last review" half of the tool.
+changes (a renamed policy) are listed as informational. Crucially, a control
+being *added* is not assumed benign: under an OR operator, adding a weak
+control (hybrid/domain-joined) alongside MFA, or flipping the operator from
+AND to OR, is a regression the detector flags. This is the "what changed
+since the last review" half of the tool.
 
 Security decisions embedded: the list of change types treated as security-
 relevant is J's ruling (D4). The comparison keys on policy id, so a rename is
@@ -89,12 +92,36 @@ def _diff_policy(old: dict, new: dict) -> list[Change]:
         )
 
     old_controls, new_controls = set(P.built_in_controls(old)), set(P.built_in_controls(new))
+    old_op, new_op = P.grant_operator(old), P.grant_operator(new)
     removed_controls = old_controls - new_controls
     added_controls = new_controls - old_controls
+
     if removed_controls:
         changes.append(
             Change("grant-control", f"grant controls removed: {sorted(removed_controls)}", True)
         )
+
+    # An operator flip AND -> OR widens the ways to satisfy the grant, so the
+    # same controls now enforce less: a weakening, not a cosmetic edit.
+    if old_op == "AND" and new_op == "OR":
+        changes.append(
+            Change("grant-control", "grant operator AND -> OR (bypass paths widened)", True)
+        )
+
+    # Under OR, ADDING a weak control alongside MFA is a regression, not a gain:
+    # it lets device state stand in for MFA (see CA013 / decision D12). Acceptable
+    # additions like compliantDevice fall through to the informational branch.
+    weak_added = added_controls & P.WEAK_OR_CONTROLS
+    if new_op == "OR" and "mfa" in new_controls and weak_added:
+        changes.append(
+            Change(
+                "grant-control",
+                f"weak control added under OR: {sorted(weak_added)} (MFA now bypassable)",
+                True,
+            )
+        )
+        added_controls = added_controls - weak_added
+
     if added_controls:
         changes.append(
             Change("grant-control", f"grant controls added: {sorted(added_controls)}", False)
