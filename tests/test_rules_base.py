@@ -8,10 +8,14 @@ from ca_linter.snapshot import Snapshot
 
 
 @pytest.fixture(autouse=True)
-def _clean_registry():
+def _isolate_registry():
+    # Save the real (16) rules, run each test on an empty registry, then
+    # restore - so these unit tests don't wipe the rules other tests need.
+    saved = dict(base._REGISTRY)
     base.clear_registry()
     yield
-    base.clear_registry()
+    base._REGISTRY.clear()
+    base._REGISTRY.update(saved)
 
 
 def _snap(domains=(snap_mod.DOMAIN_POLICIES,)) -> Snapshot:

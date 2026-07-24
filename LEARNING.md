@@ -40,3 +40,31 @@ coverage-gaps on partial collection; thresholds set; CA013 OR-pairs ruled;
 - Why the tool assesses a file, not a tenant, and why that's a strength.
 - What "not evaluated" means and why it protects the client and the consultant.
 - How adding a check is adding one function without growing risk.
+
+### Rules increment (same day) — the 16 checks + synthetic fixture
+
+**Concepts covered:**
+- **Absence findings.** Several anchor checks (CA003 legacy-auth, CA007 admin
+  MFA, CA008 baseline MFA, CA009 all-apps) assert the *absence* of a needed
+  policy, not a defect in an existing one. Their "affected" is a tenant-level
+  statement, so severity-first ranking carries them, not blast radius.
+- **Configuration vs enforcement, in code.** CA003 treats a report-only
+  legacy-auth block as NOT blocking, and says so in the finding text — the
+  clearest place the config-vs-enforcement principle becomes a decision.
+- **Grant-control OR bypass (CA013).** "MFA OR compliant device" is fine;
+  "MFA OR hybrid/domain-joined" is a bypass because a stale hybrid machine
+  skips MFA. The acceptable-pair list (D12) is encoded as data, kept narrow
+  and explainable because this is the rule a knowledgeable client scrutinises.
+- **Break-glass is a two-sided risk.** CA001 (locked out during an outage)
+  and CA002 (bypasses everything, unmonitored) are opposite failure modes of
+  the same account; a good design flags both, not just one.
+- **Posture score needs normalization (confirms D7).** The blunt formula
+  floors the demo tenant at 0, which can't show week-over-week improvement —
+  the exact reason to normalize against rules evaluated.
+- **Fail-closed fixture guard.** A pytest asserts every committed fixture has
+  a SYNTHETIC- tenant_ref, so a real client capture can't reach public git
+  via the fixtures folder — a technical control in front of the process rule.
+
+**60-second additions:**
+- Why report-only equals "not enforced" and how the tool proves it.
+- Why an OR in grant controls can silently defeat MFA.

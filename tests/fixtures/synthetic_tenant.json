@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "tool_version": "0.1.0",
+  "captured_utc": "2026-07-24T00:00:00+00:00",
+  "tenant_ref": "SYNTHETIC-contoso-demo",
+  "policy_count": 6,
+  "available_domains": [
+    "group_sizes",
+    "named_locations",
+    "policies",
+    "role_names",
+    "sign_in_recency"
+  ],
+  "collection_notes": [],
+  "context": {
+    "tenant_user_count": 2000,
+    "intune": "unknown",
+    "staleness_days": 30,
+    "stale_signin_days": 90,
+    "exclusion_user_threshold": 50,
+    "exclusion_pct_threshold": 0.05,
+    "break_glass_principals": ["bg-user-1", "grp-breakglass"],
+    "group_sizes": {
+      "grp-all-staff": 1600,
+      "grp-excluded-huge": 1200,
+      "grp-empty": 0,
+      "grp-breakglass": 2,
+      "grp-sales": 120
+    },
+    "role_names": {
+      "62e90394-69f5-4237-9190-012177145e10": "Global Administrator",
+      "e8611ab8-c189-46e8-94e1-60213ab1f814": "Privileged Role Administrator",
+      "194ae4cb-b126-40b2-bd5b-6091b380977d": "Security Administrator",
+      "29232cdf-9323-42fd-ade2-1d097af3e4de": "Exchange Administrator",
+      "f28a1f50-f6e7-4571-818b-6a12f2af6b6c": "SharePoint Administrator",
+      "fe930be7-5e62-47db-91af-98c3a49a38b1": "User Administrator",
+      "9b895d92-2cd3-44c7-9d02-a6ac2d5ea5c3": "Application Administrator",
+      "b1be1c3e-b65d-4f19-8427-f6fa0d97feb9": "Conditional Access Administrator"
+    },
+    "named_locations": [
+      { "id": "loc-hq", "displayName": "HQ office", "isTrusted": true }
+    ],
+    "sign_in_recency": {
+      "svc-legacy-1": "2025-01-01T00:00:00+00:00",
+      "bg-user-1": "2025-01-01T00:00:00+00:00"
+    }
+  },
+  "policies": [
+    {
+      "id": "11111111-0000-0000-0000-000000000001",
+      "displayName": "Require MFA for staff",
+      "state": "enabled",
+      "createdDateTime": "2025-01-10T09:00:00+00:00",
+      "conditions": {
+        "clientAppTypes": ["all"],
+        "applications": { "includeApplications": ["All"] },
+        "users": {
+          "includeGroups": ["grp-all-staff"],
+          "excludeGroups": ["grp-breakglass", "grp-excluded-huge"],
+          "excludeUsers": ["bg-user-1", "svc-legacy-1"]
+        }
+      },
+      "grantControls": { "operator": "OR", "builtInControls": ["mfa"] }
+    },
+    {
+      "id": "22222222-0000-0000-0000-000000000002",
+      "displayName": "Block legacy authentication (report only)",
+      "state": "enabledForReportingButNotEnforced",
+      "createdDateTime": "2026-04-01T09:00:00+00:00",
+      "conditions": {
+        "clientAppTypes": ["exchangeActiveSync", "other"],
+        "applications": { "includeApplications": ["All"] },
+        "users": { "includeUsers": ["All"] }
+      },
+      "grantControls": { "operator": "OR", "builtInControls": ["block"] }
+    },
+    {
+      "id": "33333333-0000-0000-0000-000000000003",
+      "displayName": "Require compliant device - Sales (disabled)",
+      "state": "disabled",
+      "createdDateTime": "2025-03-15T09:00:00+00:00",
+      "conditions": {
+        "clientAppTypes": ["all"],
+        "applications": { "includeApplications": ["All"] },
+        "users": { "includeGroups": ["grp-sales"] }
+      },
+      "grantControls": { "operator": "OR", "builtInControls": ["compliantDevice"] }
+    },
+    {
+      "id": "44444444-0000-0000-0000-000000000004",
+      "displayName": "Admin access - MFA or hybrid join",
+      "state": "enabled",
+      "createdDateTime": "2025-06-01T09:00:00+00:00",
+      "conditions": {
+        "clientAppTypes": ["all"],
+        "applications": { "includeApplications": ["All"] },
+        "users": {
+          "includeRoles": [
+            "62e90394-69f5-4237-9190-012177145e10",
+            "194ae4cb-b126-40b2-bd5b-6091b380977d"
+          ]
+        }
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": ["mfa", "domainJoinedDevice"]
+      }
+    },
+    {
+      "id": "55555555-0000-0000-0000-000000000005",
+      "displayName": "Guest access - compliant device",
+      "state": "enabled",
+      "createdDateTime": "2025-05-01T09:00:00+00:00",
+      "conditions": {
+        "clientAppTypes": ["all"],
+        "applications": { "includeApplications": ["All"] },
+        "users": { "includeUsers": ["GuestsOrExternalUsers"] }
+      },
+      "grantControls": { "operator": "OR", "builtInControls": ["compliantDevice"] }
+    },
+    {
+      "id": "66666666-0000-0000-0000-000000000006",
+      "displayName": "Contractor access",
+      "state": "enabled",
+      "createdDateTime": "2025-07-01T09:00:00+00:00",
+      "conditions": {
+        "clientAppTypes": ["all"],
+        "applications": { "includeApplications": ["All"] },
+        "users": { "includeGroups": ["grp-empty"] }
+      },
+      "grantControls": { "operator": "OR", "builtInControls": ["mfa"] }
+    }
+  ]
+}
